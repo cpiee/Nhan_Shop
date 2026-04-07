@@ -1,0 +1,217 @@
+﻿@model List<SV22T1020272.Shop.Models.CartItem>
+@{
+    ViewData["Title"] = "Giỏ hàng của tôi";
+    decimal total = Model?.Sum(x => x.TotalPrice) ?? 0;
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+<div class="container py-5" id="cart-container">
+    <div class="d-flex align-items-center mb-4">
+        <div class="bg-info text-white rounded-3 p-2 me-3 shadow-sm">
+            <i class="bi bi-cart3 fs-3"></i>
+        </div>
+        <h2 class="fw-bold m-0">Giỏ hàng của bạn</h2>
+    </div>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="card border-0 shadow-sm rounded-5 py-5 text-center">
+            <div class="py-5">
+                <i class="bi bi-cart-x text-muted opacity-25" style="font-size: 6rem;"></i>
+                <h4 class="mt-4 fw-light">Giỏ hàng đang trống rỗng</h4>
+                <a href="@Url.Action("Index", "Product")" class="btn btn-info btn-lg rounded-pill px-5 text-white shadow-sm mt-3">
+                    <i class="bi bi-arrow-left me-2"></i>Khám phá ngay
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4" id="cart-content">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="bg-light text-muted small text-uppercase">
+                                <tr>
+                                    <th class="ps-4 py-3 border-0">Sản phẩm</th>
+                                    <th class="py-3 border-0 text-center">Số lượng</th>
+                                    <th class="py-3 border-0 text-end">Giá</th>
+                                    <th class="py-3 border-0 text-end">Thành tiền</th>
+                                    <th class="pe-4 py-3 border-0 text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr id="row-@item.ProductID">
+                                        <td class="ps-4 py-4">
+                                            <div class="d-flex align-items-center">
+                                                <img src="~/images/products/@item.Photo" class="rounded-3 shadow-sm" style="width: 60px; height: 60px; object-fit: cover;">
+                                                <div class="ms-3">
+                                                    <h6 class="fw-bold mb-0">@item.ProductName</h6>
+                                                    <small class="text-muted">@item.Unit</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="number" class="form-control form-control-sm text-center mx-auto update-qty"
+                                                   data-id="@item.ProductID" value="@item.Quantity" min="1" style="width: 70px;">
+                                        </td>
+                                        <td class="text-end text-muted">@item.SalePrice.ToString("#,##0") đ</td>
+                                        <td class="text-end fw-bold">
+                                            <span class="item-total" id="item-total-@item.ProductID">@item.TotalPrice.ToString("#,##0")</span> đ
+                                        </td>
+                                        <td class="pe-4 text-center">
+                                            <button type="button" class="btn btn-link text-danger p-0 btn-remove" data-id="@item.ProductID" title="Xóa khỏi giỏ">
+                                                <i class="bi bi-trash fs-5"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="@Url.Action("Index", "Product")" class="text-decoration-none text-info fw-bold">
+                        <i class="bi bi-arrow-left"></i> Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 20px;">
+                    <h5 class="fw-bold mb-4">Tổng toán</h5>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Tạm tính:</span>
+                        <span id="cart-subtotal" class="fw-bold">@total.ToString("#,##0") đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Phí vận chuyển:</span>
+                        <span class="text-success">Miễn phí</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold fs-5">Tổng cộng:</span>
+                        <span class="fw-bold fs-3 text-danger"><span id="cart-total">@total.ToString("#,##0")</span> đ</span>
+                    </div>
+                    <a href="@Url.Action("Checkout")" class="btn btn-info w-100 rounded-pill text-white fw-bold py-3 shadow-sm">
+                        THANH TOÁN NGAY
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+
+            // 1. CẬP NHẬT SỐ LƯỢNG
+            $('.update-qty').on('change keyup', function () {
+                var id = $(this).data('id');
+                var qty = $(this).val();
+                if (qty < 1) {
+                    $(this).val(1);
+                    qty = 1;
+                }
+
+                $.post('@Url.Action("UpdateCart", "Cart")', { productId: id, quantity: qty }, function (res) {
+                    if (res.success) {
+                        $('#item-total-' + id).text(res.itemTotalPrice);
+                        $('#cart-subtotal').text(res.cartTotal + " đ");
+                        $('#cart-total').text(res.cartTotal);
+                        $('.cart-badge').text(res.cartCount);
+                    }
+                });
+            });
+
+            // 2. XÓA MẶT HÀNG (Dùng AJAX + SweetAlert2)
+            $('.btn-remove').on('click', function () {
+                var id = $(this).data('id');
+                var row = $('#row-' + id);
+
+                Swal.fire({
+                    title: 'Bạn có chắc chắn?',
+                    text: "Sản phẩm này sẽ bị xóa khỏi giỏ hàng!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#0dcaf0',
+                    cancelButtonColor: '#adb5bd',
+                    confirmButtonText: 'Đồng ý xóa',
+                    cancelButtonText: 'Hủy'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.post('@Url.Action("RemoveFromCart", "Cart")', { productId: id }, function (res) {
+                            if (res.success) {
+                                // Hiệu ứng xóa dòng mượt mà
+                                row.fadeOut(400, function() {
+                                    $(this).remove();
+
+                                    // Cập nhật lại các con số tổng quát
+                                    $('#cart-subtotal').text(res.cartTotal + " đ");
+                                    $('#cart-total').text(res.cartTotal);
+                                    $('.cart-badge').text(res.cartCount);
+
+                                    // Nếu xóa hết hàng thì reload trang để hiện giao diện "Trống"
+                                    if ($('tbody tr').length === 0) {
+                                        location.reload();
+                                    }
+                                });
+
+                                // Thông báo nhỏ góc màn hình
+                                const Toast = Swal.mixin({
+                                    toast: true,
+                                    position: 'top-end',
+                                    showConfirmButton: false,
+                                    timer: 2000,
+                                    timerProgressBar: true
+                                });
+                                Toast.fire({
+                                    icon: 'success',
+                                    title: 'Đã xóa sản phẩm'
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .update-qty {
+        border-radius: 20px;
+        border: 1px solid #dee2e6;
+    }
+
+        .update-qty:focus {
+            border-color: #0dcaf0;
+            box-shadow: none;
+        }
+
+    .table thead {
+        border-bottom: 2px solid #f1f1f1;
+    }
+
+    .btn-remove {
+        transition: transform 0.2s;
+    }
+
+        .btn-remove:hover {
+            transform: scale(1.2);
+        }
+
+    .sticky-top {
+        z-index: 1010;
+    }
+</style>

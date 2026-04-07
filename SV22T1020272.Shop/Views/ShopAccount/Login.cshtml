@@ -1,0 +1,135 @@
+﻿@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "_LayoutEmpty";
+}
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="text-center mb-5">
+            <a href="/" class="modern-logo">
+                S<span>HOP</span>
+            </a>
+            <p class="text-muted mt-2">Chào mừng bạn quay trở lại</p>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-custom alert-success fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="alert alert-custom alert-danger fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> @ViewBag.Error
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <form method="post" asp-action="Login">
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+            <div class="form-floating mb-3">
+                <input type="email" name="email" class="form-control custom-input" id="floatingEmail" value="@ViewBag.Email" placeholder="name@example.com" autofocus required />
+                <label for="floatingEmail text-muted">Địa chỉ Email</label>
+            </div>
+
+            <div class="form-floating mb-4">
+                <input type="password" name="password" class="form-control custom-input" id="floatingPassword" placeholder="Password" required />
+                <label for="floatingPassword text-muted">Mật khẩu</label>
+            </div>
+
+            <button type="submit" class="btn btn-modern-primary w-100 mb-3">
+                Đăng nhập
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <span class="text-muted">Chưa có tài khoản?</span>
+            <a asp-action="Register" class="text-decoration-none fw-bold ms-1 register-link">Đăng ký ngay</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tổng thể nền */
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8fafc; /* Màu nền xám cực nhẹ */
+        padding: 20px;
+    }
+
+    /* Card đăng nhập */
+    .login-card {
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+        width: 100%;
+        max-width: 420px;
+    }
+
+    /* Logo phong cách mới */
+    .modern-logo {
+        font-size: 2.5rem;
+        font-weight: 900;
+        letter-spacing: -1.5px;
+        text-decoration: none;
+        color: #1a1a1a;
+    }
+
+        .modern-logo span {
+            color: #3b82f6; /* Màu xanh hiện đại */
+        }
+
+    /* Input kiểu Floating Label hiện đại */
+    .custom-input {
+        border: 1.5px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        padding: 1rem 0.75rem !important;
+        transition: all 0.2s ease;
+    }
+
+        .custom-input:focus {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1) !important;
+        }
+
+    /* Nút bấm Modern */
+    .btn-modern-primary {
+        background: #1a1a1a;
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-modern-primary:hover {
+            background: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+
+    /* Thông báo Alert */
+    .alert-custom {
+        border: none;
+        border-radius: 12px;
+        font-size: 0.9rem;
+    }
+
+    .register-link {
+        color: #3b82f6;
+        transition: color 0.2s;
+    }
+
+        .register-link:hover {
+            color: #1d4ed8;
+        }
+</style>

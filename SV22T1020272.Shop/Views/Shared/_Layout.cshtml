@@ -1,0 +1,156 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SHOP</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/shop.css" />
+
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --bg-body: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng chuyển trang mượt mà */
+        main {
+            min-height: 70vh;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Nút Scroll to Top hiện đại */
+        #scrollToTop {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+            #scrollToTop.show {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+
+            #scrollToTop:hover {
+                background: var(--primary-color);
+                transform: translateY(-5px);
+            }
+
+        /* Modal Custom */
+        .modal-content {
+            border: none;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    @await Html.PartialAsync("_Header")
+
+    <main role="main">
+        <div class="container my-5">
+            @RenderBody()
+        </div>
+    </main>
+
+    @await Html.PartialAsync("_Footer")
+
+    <button id="scrollToTop" title="Lên đầu trang">
+        <i class="bi bi-arrow-up fs-4"></i>
+    </button>
+
+    <div class="modal fade" id="dialogModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content shadow-lg">
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/shop.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // 1. Cập nhật số lượng giỏ hàng
+            function updateCartCount() {
+                $.get('/Cart/GetCartCount', function(data) {
+                    $('#cartCount').text(data.count || 0);
+                }).fail(function() {
+                    console.log("Không thể lấy số lượng giỏ hàng.");
+                });
+            }
+            updateCartCount();
+
+            // 2. Xử lý nút Scroll to Top
+            const scrollBtn = document.getElementById('scrollToTop');
+            window.addEventListener('scroll', () => {
+                if (window.pageYOffset > 400) {
+                    scrollBtn.classList.add('show');
+                } else {
+                    scrollBtn.classList.remove('show');
+                }
+            });
+
+            scrollBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // 3. Hiệu ứng active cho các link menu
+            const currentPath = window.location.pathname;
+            $('.nav-link-custom').each(function() {
+                if ($(this).attr('href').includes(currentPath) && currentPath !== "/") {
+                    $(this).addClass('text-primary');
+                }
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

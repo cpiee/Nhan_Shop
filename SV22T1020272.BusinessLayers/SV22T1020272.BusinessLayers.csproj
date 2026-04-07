@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SV22T1020272.DataLayers\SV22T1020272.DataLayers.csproj" />
+    <ProjectReference Include="..\SV22T1020272.Models\SV22T1020272.Models.csproj" />
+  </ItemGroup>
+
+</Project>

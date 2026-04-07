@@ -1,0 +1,177 @@
+﻿@using SV22T1020272.Shop
+@model SV22T1020272.Shop.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+    Layout = "_Layout";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="register-wrapper">
+                <div class="text-center mb-5">
+                    <h2 class="fw-black mb-2">Tạo tài khoản <span class="text-primary-modern">SHOP</span></h2>
+                    <p class="text-muted">Tham gia cùng chúng tôi để nhận những ưu đãi tốt nhất</p>
+                </div>
+
+                <div class="register-content">
+                    <form method="post" asp-action="Register" class="row g-4">
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="col-md-6">
+                            <label asp-for="CustomerName" class="form-label-custom">Họ tên <span class="text-danger">*</span></label>
+                            <input asp-for="CustomerName" class="form-control modern-field" placeholder="Nguyễn Văn A" />
+                            <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label-custom">Email <span class="text-danger">*</span></label>
+                            <input asp-for="Email" class="form-control modern-field" type="email" placeholder="example@gmail.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label-custom">Mật khẩu <span class="text-danger">*</span></label>
+                            <input asp-for="Password" class="form-control modern-field" type="password" placeholder="••••••••" />
+                            <div class="form-text-small">Tối thiểu 6 ký tự</div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label-custom">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                            <input asp-for="ConfirmPassword" class="form-control modern-field" type="password" placeholder="••••••••" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="ContactName" class="form-label-custom">Tên giao dịch</label>
+                            <input asp-for="ContactName" class="form-control modern-field" placeholder="Tên thường gọi..." />
+                            <div class="form-text-small">Mặc định sẽ lấy theo Họ tên</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label-custom">Điện thoại</label>
+                            <input asp-for="Phone" class="form-control modern-field" placeholder="090 123 4567" />
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Province" class="form-label-custom">Tỉnh/Thành phố</label>
+                            <select asp-for="Province" class="form-select modern-field select-custom" asp-items="await SelectListHelper.Provinces()">
+                                <option value="">-- Chọn tỉnh/thành phố --</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Address" class="form-label-custom">Địa chỉ chi tiết</label>
+                            <textarea asp-for="Address" class="form-control modern-field" rows="2" placeholder="Số nhà, tên đường..."></textarea>
+                        </div>
+
+                        <div class="col-12 mt-5">
+                            <button type="submit" class="btn btn-register-submit w-100 py-3">
+                                <i class="bi bi-person-check-fill me-2"></i> Xác nhận đăng ký
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-5">
+                        <p class="text-muted mb-0">Đã là thành viên? <a asp-action="Login" class="login-link">Đăng nhập ngay</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fw-black {
+        font-weight: 900;
+        letter-spacing: -1px;
+        color: #1a1a1a;
+    }
+
+    .text-primary-modern {
+        color: #3b82f6;
+    }
+
+    /* Wrapper & Layout */
+    .register-wrapper {
+        background: #fff;
+        padding: 50px;
+        border-radius: 32px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.05);
+    }
+
+    /* Label & Inputs */
+    .form-label-custom {
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #475569;
+        margin-bottom: 10px;
+    }
+
+    .modern-field {
+        background-color: #f8fafc;
+        border: 2px solid #f1f5f9;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 0.95rem;
+        transition: all 0.25s ease;
+    }
+
+        .modern-field:focus {
+            background-color: #fff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+
+    .form-text-small {
+        font-size: 0.75rem;
+        color: #94a3b8;
+        margin-top: 5px;
+    }
+
+    /* Button Submit */
+    .btn-register-submit {
+        background: #1a1a1a;
+        color: white;
+        border: none;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+        .btn-register-submit:hover {
+            background: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.2);
+            color: white;
+        }
+
+    /* Link */
+    .login-link {
+        color: #3b82f6;
+        text-decoration: none;
+        font-weight: 700;
+        transition: color 0.2s;
+    }
+
+        .login-link:hover {
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
+
+    /* Mobile Responsive */
+    @@media (max-width: 768px) {
+        .register-wrapper {
+            padding: 30px 20px;
+        }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

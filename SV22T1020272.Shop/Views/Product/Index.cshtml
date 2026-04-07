@@ -1,0 +1,311 @@
+﻿@model SV22T1020272.Shop.Models.ProductSearchViewModel
+@{
+    ViewData["Title"] = "Cửa hàng sản phẩm";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-light text-uppercase tracking-widest">Bộ sưu tập sản phẩm</h2>
+        <div class="mx-auto bg-dark" style="height: 2px; width: 50px;"></div>
+    </div>
+
+    <div class="row g-5">
+        <div class="col-lg-3 col-md-4">
+            <aside class="filter-sidebar sticky-md-top" style="top: 100px; z-index: 100; background: white;">
+                <form method="get" asp-action="Index" id="filterForm">
+                    <div class="filter-section mb-4">
+                        <h6 class="fw-bold text-dark border-bottom pb-2 mb-3 small text-uppercase">Danh mục</h6>
+                        <ul class="list-unstyled">
+                            <li>
+                                <div class="form-check custom-radio mb-2">
+                                    <input class="form-check-input" type="radio" name="categoryId" value="0" id="cat-all"
+                                           @(Model.SearchInput.CategoryID == 0 ? "checked" : "")>
+                                    <label class="form-check-label text-muted small" for="cat-all">Tất cả sản phẩm</label>
+                                </div>
+                            </li>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                <li>
+                                    <div class="form-check custom-radio mb-2">
+                                        <input class="form-check-input" type="radio" name="categoryId" value="@cat.CategoryID" id="cat-@cat.CategoryID"
+                                               @(Model.SearchInput.CategoryID == cat.CategoryID ? "checked" : "")>
+                                        <label class="form-check-label text-muted small" for="cat-@cat.CategoryID">@cat.CategoryName</label>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                    <div class="filter-section mb-4">
+                        <h6 class="fw-bold text-dark border-bottom pb-2 mb-3 small text-uppercase">Tìm kiếm</h6>
+                        <input type="text" name="searchValue" class="form-control form-control-sm border-0 bg-light shadow-none"
+                               value="@Model.SearchInput.SearchValue" placeholder="Nhập tên sản phẩm..." />
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 rounded-0 py-2 mb-2 fw-bold small shadow-sm">ÁP DỤNG LỌC</button>
+                    <a href="~/Product" class="btn btn-outline-secondary w-100 rounded-0 btn-sm text-uppercase extra-small border-0 text-center d-block">Thiết lập lại</a>
+                </form>
+            </aside>
+        </div>
+
+        <div class="col-lg-9 col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <span class="text-muted small">Tìm thấy <strong id="product-count">@Model.SearchResult.RowCount</strong> kết quả</span>
+            </div>
+
+            <div class="row g-4" id="product-list-container">
+            @foreach (var product in Model.SearchResult.DataItems)
+{
+    <div class="col-md-3 mb-4">
+        <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden product-card">
+            <a href="~/Product/Detail/@product.ProductID" class="text-decoration-none">
+                <img src="~/images/products/@(string.IsNullOrEmpty(product.Photo) ? "noproduct.png" : product.Photo)" 
+                     class="card-img-top p-3" style="height: 200px; object-fit: contain;">
+            </a>
+            <div class="card-body text-center d-flex flex-column">
+                <h6 class="fw-bold text-dark text-truncate">@product.ProductName</h6>
+                <p class="text-danger fw-bold mb-3">@product.Price.ToString("#,##0") đ</p>
+                
+                <button class="btn btn-outline-dark btn-sm mt-auto py-2 rounded-pill add-to-cart-btn" 
+                        data-id="@product.ProductID">
+                    <i class="bi bi-cart-plus-fill me-1"></i> THÊM VÀO GIỎ
+                </button>
+            </div>
+        </div>
+    </div>
+}
+            </div>
+
+            <div id="pagination-container">
+                @if (Model.SearchResult.PageCount > 1)
+                {
+                    <nav class="mt-5 border-top pt-4">
+                        <ul class="pagination justify-content-center flex-wrap" id="pagination-nav">
+                            @{
+                                int p = Model.SearchResult.Page;
+                                int total = Model.SearchResult.PageCount;
+                                int step = 2;
+                            }
+
+                            @if (p > 1)
+                            {
+                                <li class="page-item mx-1">
+                                    <a class="page-link border-0 text-dark bg-transparent" href="@Url.Action("Index", new { page = p - 1, categoryId = Model.SearchInput.CategoryID, searchValue = Model.SearchInput.SearchValue })">&laquo;</a>
+                                </li>
+                            }
+
+                            @for (int i = 1; i <= total; i++)
+                            {
+                                if (i == 1 || i == total || (i >= p - step && i <= p + step))
+                                {
+                                    <li class="page-item mx-1 @(i == p ? "active" : "")">
+                                        <a class="page-link border-0 @(i == p ? "fw-bold border-bottom border-dark bg-transparent text-dark" : "text-muted bg-transparent")"
+                                           href="@Url.Action("Index", new { page = i, categoryId = Model.SearchInput.CategoryID, searchValue = Model.SearchInput.SearchValue })">@i.ToString("D2")</a>
+                                    </li>
+                                }
+                                else if (i == p - step - 1 || i == p + step + 1)
+                                {
+                                    <li class="page-item disabled"><span class="page-link border-0 bg-transparent text-muted">...</span></li>
+                                }
+                            }
+
+                            @if (p < total)
+                            {
+                                <li class="page-item mx-1">
+                                    <a class="page-link border-0 text-dark bg-transparent" href="@Url.Action("Index", new { page = p + 1, categoryId = Model.SearchInput.CategoryID, searchValue = Model.SearchInput.SearchValue })">&raquo;</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #fff;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .tracking-widest {
+        letter-spacing: 0.25em;
+    }
+
+    .extra-small {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    /* Radio Button */
+    .custom-radio .form-check-input {
+        border-radius: 0;
+        border-color: #ccc;
+        cursor: pointer;
+    }
+
+        .custom-radio .form-check-input:checked {
+            background-color: #000;
+            border-color: #000;
+        }
+
+    /* Product Item */
+    .product-item {
+        transition: 0.4s;
+        position: relative;
+        z-index: 1;
+    }
+
+    .product-thumb {
+        transition: 0.3s;
+        position: relative;
+    }
+
+        .product-thumb img {
+            transition: 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+    .product-item:hover .product-thumb img {
+        transform: scale(1.05);
+    }
+
+    /* Hiệu ứng hiện nút mua hàng khi hover */
+    .action-overlay {
+        position: absolute;
+        bottom: -60px;
+        left: 0;
+        width: 100%;
+        background: rgba(0,0,0,0.85);
+        transition: 0.4s ease-in-out;
+        display: flex;
+        justify-content: center;
+        z-index: 5;
+    }
+
+    .product-item:hover .action-overlay {
+        bottom: 0;
+    }
+
+    .btn-quick-add {
+        border: none;
+        background: none;
+        color: #fff;
+        padding: 15px;
+        font-size: 11px;
+        font-weight: bold;
+        width: 100%;
+        letter-spacing: 1px;
+        cursor: pointer;
+    }
+
+        .btn-quick-add:hover {
+            background: #fff;
+            color: #000;
+        }
+
+    .badge-promo {
+        background: #000;
+        color: #fff;
+        font-size: 9px;
+        font-weight: bold;
+        padding: 5px 12px;
+        top: 15px;
+        left: 0;
+        z-index: 10;
+    }
+
+    .pagination .page-item.active .page-link {
+        color: #000 !important;
+        border-bottom: 2px solid #000 !important;
+    }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // --- 1. XỬ LÝ LỌC VÀ PHÂN TRANG AJAX (GIỮ NGUYÊN ĐỂ CHẠY MƯỢT) ---
+        function updateContent(url) {
+            $("#product-list-container").css("opacity", "0.4");
+            $.get(url, function (data) {
+                var newProducts = $(data).find("#product-list-container").html();
+                var newPagination = $(data).find("#pagination-container").html();
+                var newCount = $(data).find("#product-count").text();
+
+                $("#product-list-container").html(newProducts).css("opacity", "1");
+                $("#pagination-container").html(newPagination);
+                $("#product-count").text(newCount);
+
+                window.history.pushState({}, "", url);
+            });
+        }
+
+        $("input[name='categoryId']").on("change", function () {
+            $("#filterForm").submit();
+        });
+
+        $("#filterForm").on("submit", function (e) {
+            e.preventDefault();
+            var url = $(this).attr("action") + "?" + $(this).serialize();
+            updateContent(url);
+        });
+
+        $(document).on("click", ".pagination a", function (e) {
+            e.preventDefault();
+            var url = $(this).attr("href");
+            if (url && url !== "#") updateContent(url);
+        });
+
+        // --- 2. XỬ LÝ THÊM VÀO GIỎ HÀNG (SỬA LẠI CHO GIỐNG DETAIL) ---
+        // Dùng $(document).on để không bị mất sự kiện sau khi lọc AJAX
+        $(document).on("click", ".add-to-cart-btn", function (e) {
+            e.preventDefault();
+
+            var btn = $(this);
+            var productId = btn.data("id"); // Lấy từ data-id của nút bấm
+            var quantity = 1;
+
+            // Hiệu ứng loading trên nút
+            var originalHtml = btn.html();
+            btn.html('<span class="spinner-border spinner-border-sm"></span>').prop('disabled', true);
+
+            // GỬI DỮ LIỆU: Phải dùng 'productId' thay vì 'id' để khớp với Controller
+            $.post('@Url.Action("AddToCart", "Cart")', { productId: productId, quantity: quantity })
+                .done(function (response) {
+                    if (response.success) {
+                        // Cập nhật số lượng giỏ hàng trên Header (nếu có)
+                        if ($('#cartCount').length) {
+                            $('#cartCount').text(response.cartCount);
+                        }
+                        showToast('Thành công! Đã thêm vào giỏ hàng', 'success');
+                    } else {
+                        showToast(response.message || 'Sản phẩm không tồn tại', 'danger');
+                    }
+                })
+                .fail(function () {
+                    showToast('Lỗi kết nối server', 'danger');
+                })
+                .always(function () {
+                    // Trả lại trạng thái nút
+                    btn.html(originalHtml).prop('disabled', false);
+                });
+        });
+
+        // --- 3. HÀM THÔNG BÁO (TOAST) ---
+        function showToast(message, type) {
+            const id = 'toast-' + Date.now();
+            var toastHtml = `
+                <div id="${id}" class="toast align-items-center text-bg-${type} border-0 position-fixed bottom-0 end-0 m-3 shadow-lg" role="alert" style="z-index: 10000">
+                    <div class="d-flex">
+                        <div class="toast-body p-3 fw-bold"><i class="bi bi-info-circle me-2"></i>${message}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>`;
+            $('body').append(toastHtml);
+            var toastEl = document.getElementById(id);
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+            toastEl.addEventListener('hidden.bs.toast', () => { $(toastEl).remove(); });
+        }
+    });
+</script>

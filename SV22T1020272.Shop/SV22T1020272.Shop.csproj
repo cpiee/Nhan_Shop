@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SV22T1020272.BusinessLayers\SV22T1020272.BusinessLayers.csproj" />
+    <ProjectReference Include="..\SV22T1020272.DataLayers\SV22T1020272.DataLayers.csproj" />
+    <ProjectReference Include="..\SV22T1020272.Models\SV22T1020272.Models.csproj" />
+  </ItemGroup>
+
+</Project>

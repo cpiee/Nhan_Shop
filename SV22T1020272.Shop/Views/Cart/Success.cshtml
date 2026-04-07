@@ -1,0 +1,134 @@
+﻿@{
+    ViewData["Title"] = "Đặt hàng thành công";
+    int orderId = ViewBag.OrderId;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 text-center">
+            <div class="card border-0 shadow-lg rounded-5 overflow-hidden">
+                <div class="bg-success" style="height: 6px;"></div>
+
+                <div class="card-body py-5 px-4 px-md-5">
+                    <div class="success-animation mb-4">
+                        <div class="check-container d-inline-flex align-items-center justify-content-center bg-success-subtle rounded-circle shadow-sm"
+                             style="width: 100px; height: 100px;">
+                            <i class="bi bi-check-lg text-success" style="font-size: 50px;"></i>
+                        </div>
+                    </div>
+
+                    <h1 class="fw-bold text-dark mb-2">Đặt hàng thành công!</h1>
+                    <p class="text-muted fs-5 mb-4">Cảm ơn bạn đã tin tưởng và mua sắm tại <strong> Shop</strong></p>
+
+                    <div class="bg-light rounded-4 p-4 mb-4 border border-dashed">
+                        <p class="text-muted small text-uppercase fw-bold mb-1">Mã đơn hàng của bạn</p>
+                        <h3 class="fw-bold text-primary-modern mb-0">#@orderId</h3>
+                    </div>
+
+                    <div class="text-start bg-info-subtle p-3 rounded-3 mb-4 d-flex align-items-start">
+                        <i class="bi bi-info-circle-fill text-info me-3 fs-4"></i>
+                        <p class="small text-dark mb-0">
+                            Chúng tôi đã gửi email xác nhận và sẽ sớm liên hệ với bạn qua số điện thoại để hoàn tất quy trình giao hàng.
+                        </p>
+                    </div>
+
+                    <div class="d-grid d-md-flex justify-content-md-center gap-3 mt-2">
+                        <a href="@Url.Action("Detail", "Order", new { id = orderId })"
+                           class="btn btn-dark btn-lg rounded-pill px-4 fw-bold shadow-sm">
+                            <i class="bi bi-receipt me-2"></i> Xem chi tiết đơn hàng
+                        </a>
+                        <a href="@Url.Action("Index", "Product")"
+                           class="btn btn-outline-info btn-lg rounded-pill px-4 fw-bold">
+                            <i class="bi bi-shop me-2"></i> Tiếp tục mua sắm
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <p class="mt-4 text-muted small">Bạn gặp vấn đề? <a href="#" class="text-info text-decoration-none fw-bold">Liên hệ hỗ trợ ngay</a></p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+    window.onload = function() {
+        var duration = 3 * 1000;
+        var end = Date.now() + duration;
+
+        (function frame() {
+            confetti({
+                particleCount: 3,
+                angle: 60,
+                spread: 55,
+                origin: { x: 0 },
+                colors: ['#0dcaf0', '#198754']
+            });
+            confetti({
+                particleCount: 3,
+                angle: 120,
+                spread: 55,
+                origin: { x: 1 },
+                colors: ['#0dcaf0', '#198754']
+            });
+
+            if (Date.now() < end) {
+                requestAnimationFrame(frame);
+            }
+        }());
+    };
+</script>
+
+<style>
+    body {
+        background-color: #f8fafc;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .text-primary-modern {
+        color: #3b82f6;
+    }
+
+    .border-dashed {
+        border-style: dashed !important;
+        border-width: 2px !important;
+        border-color: #dee2e6 !important;
+    }
+
+    /* Hiệu ứng rung nhẹ cho icon khi load trang */
+    .success-animation {
+        animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @@keyframes bounceIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+
+        60% {
+            transform: scale(1.1);
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .btn-dark {
+        background-color: #1a1a1a;
+        border: none;
+    }
+
+        .btn-dark:hover {
+            background-color: #3b82f6;
+            transform: translateY(-2px);
+            transition: 0.3s;
+        }
+
+    .btn-outline-info:hover {
+        transform: translateY(-2px);
+        transition: 0.3s;
+    }
+</style>

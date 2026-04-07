@@ -1,0 +1,276 @@
+﻿@model SV22T1020272.Models.Catalog.Product
+@{
+    ViewData["Title"] = Model.ProductName;
+    var attributes = ViewBag.Attributes as List<SV22T1020272.Models.Catalog.ProductAttribute>;
+    var photos = ViewBag.Photos as List<SV22T1020272.Models.Catalog.ProductPhoto>;
+}
+
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="~/" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="~/Product" class="text-decoration-none">Sản phẩm</a></li>
+            <li class="breadcrumb-item active">@Model.ProductName</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <div class="col-md-6 col-lg-5">
+            <div class="sticky-top" style="top: 100px;">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="main-img-container p-4">
+                        <img id="mainImage" src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "noproduct.png" : Model.Photo)"
+                             class="img-fluid w-100" alt="@Model.ProductName"
+                             style="height: 400px; object-fit: contain; transition: 0.3s;">
+                    </div>
+                </div>
+
+                @if (photos != null && photos.Any())
+                {
+                    <div class="d-flex gap-2 mt-3 overflow-auto pb-2 custom-scrollbar">
+                        <div class="thumb-item active" onclick="changeImage(this, '/images/products/@Model.Photo')">
+                            <img src="~/images/products/@Model.Photo" class="img-thumbnail rounded-3">
+                        </div>
+                        @foreach (var photo in photos.Where(p => !p.IsHidden))
+                        {
+                            <div class="thumb-item" onclick="changeImage(this, '/images/products/@photo.Photo')">
+                                <img src="~/images/products/@photo.Photo" class="img-thumbnail rounded-3">
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-7">
+            <div class="ps-lg-4">
+                <h1 class="fw-bold text-dark mb-2">@Model.ProductName</h1>
+
+                <div class="mb-3">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">@Model.CategoryName</span>
+                    <span class="badge bg-light text-muted border px-3 py-2 rounded-pill ms-2"><i class="bi bi-shop me-1"></i> @Model.SupplierName</span>
+                </div>
+
+                <div class="py-4 border-top border-bottom my-4">
+                    <div class="d-flex align-items-end gap-2">
+                        <span class="display-5 fw-bold text-danger">
+                            <span id="totalPrice" data-base-price="@Model.Price">@Model.Price.ToString("#,##0")</span>
+                            <small class="fs-4">đ</small>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-3">Mô tả ngắn</h5>
+                    <p class="text-secondary leading-relaxed">@Model.ProductDescription</p>
+                </div>
+
+                <div class="row g-3 align-items-center mb-5">
+                    <div class="col-auto">
+                        <label class="small text-muted d-block mb-2 fw-bold">SỐ LƯỢNG</label>
+                        <div class="input-group shadow-sm rounded-3 overflow-hidden" style="width: 130px;">
+                            <button class="btn btn-light border-0" type="button" onclick="decreaseQty()"><i class="bi bi-dash"></i></button>
+                            <input type="number" id="quantity" class="form-control border-0 text-center fw-bold" value="1" min="1">
+                            <button class="btn btn-light border-0" type="button" onclick="increaseQty()"><i class="bi bi-plus"></i></button>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <label class="d-block mb-2">&nbsp;</label>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-dark btn-lg flex-grow-1 py-3 rounded-3 shadow add-to-cart-btn" onclick="addToCart()">
+                                <i class="bi bi-cart-plus-fill me-2"></i> THÊM VÀO GIỎ HÀNG
+                            </button>
+
+                            <a href="~/Product" class="btn btn-outline-secondary btn-lg py-3 rounded-3 px-4 shadow-sm" title="Quay lại danh sách">
+                                <i class="bi bi-arrow-return-left"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                @if (attributes != null && attributes.Any())
+                {
+                    <div class="card border-0 bg-light rounded-4">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-gear-wide-connected me-2"></i>Thông số chi tiết</h5>
+                            <div class="table-responsive">
+                                <table class="table table-borderless mb-0">
+                                    <tbody>
+                                        @foreach (var attr in attributes.OrderBy(a => a.DisplayOrder))
+                                        {
+                                            <tr class="border-bottom border-white">
+                                                <th class="text-muted fw-medium py-2" style="width: 35%">@attr.AttributeName</th>
+                                                <td class="text-dark fw-bold py-2">@attr.AttributeValue</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .main-img-container {
+        background: #fff;
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+    }
+
+    .thumb-item {
+        width: 80px;
+        height: 80px;
+        flex-shrink: 0;
+        cursor: pointer;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        transition: 0.2s;
+    }
+
+        .thumb-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumb-item.active {
+            border-color: #0d6efd;
+            transform: scale(0.95);
+        }
+
+        .thumb-item:hover {
+            opacity: 0.8;
+        }
+
+    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .add-to-cart-btn {
+        transition: all 0.3s;
+        font-size: 1rem;
+        letter-spacing: 1px;
+    }
+
+        .add-to-cart-btn:hover {
+            background: #333;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+    .btn-outline-secondary {
+        border-color: #dee2e6;
+        color: #6c757d;
+        transition: all 0.3s ease;
+    }
+
+        .btn-outline-secondary:hover {
+            background-color: #f8f9fa;
+            color: #212529;
+            border-color: #adb5bd;
+            transform: translateY(-2px);
+        }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        height: 4px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #dee2e6;
+        border-radius: 10px;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Hàm định dạng tiền tệ Việt Nam
+        function formatVN(n) {
+            return n.toLocaleString('vi-VN');
+        }
+
+        // Cập nhật giá dựa trên số lượng
+        function updatePrice() {
+            var pricePerUnit = parseFloat($('#totalPrice').data('base-price'));
+            var qty = parseInt($('#quantity').val());
+
+            if (isNaN(qty) || qty < 1) {
+                qty = 1;
+                $('#quantity').val(1);
+            }
+
+            var total = pricePerUnit * qty;
+            $('#totalPrice').text(formatVN(total));
+        }
+
+        function changeImage(el, src) {
+            $('.thumb-item').removeClass('active');
+            $(el).addClass('active');
+            $('#mainImage').fadeOut(100, function() {
+                $(this).attr('src', src).fadeIn(100);
+            });
+        }
+
+        function decreaseQty() {
+            var qty = parseInt($('#quantity').val());
+            if (qty > 1) {
+                $('#quantity').val(qty - 1);
+                updatePrice();
+            }
+        }
+
+        function increaseQty() {
+            var qty = parseInt($('#quantity').val());
+            $('#quantity').val(qty + 1);
+            updatePrice();
+        }
+
+        $('#quantity').on('input', function() {
+            updatePrice();
+        });
+
+        function addToCart() {
+            var productId = @Model.ProductID;
+            var quantity = $('#quantity').val();
+
+            $('.add-to-cart-btn').html('<span class="spinner-border spinner-border-sm me-2"></span> Đang xử lý...');
+
+            $.post('@Url.Action("AddToCart", "Cart")', { productId: productId, quantity: quantity })
+                .done(function(response) {
+                    if (response.success) {
+                        $('#cartCount').text(response.cartCount);
+                        showToast('Thành công! Đã thêm vào giỏ hàng', 'success');
+                    } else {
+                        showToast(response.message || 'Không thể thêm vào giỏ', 'danger');
+                    }
+                })
+                .fail(function() {
+                    showToast('Lỗi kết nối server', 'danger');
+                })
+                .always(function() {
+                    $('.add-to-cart-btn').html('<i class="bi bi-cart-plus-fill me-2"></i> THÊM VÀO GIỎ HÀNG');
+                });
+        }
+
+        function showToast(message, type) {
+            const id = 'toast-' + Date.now();
+            var toastHtml = `
+                <div id="${id}" class="toast align-items-center text-bg-${type} border-0 position-fixed bottom-0 end-0 m-3 shadow-lg" role="alert" style="z-index: 10000">
+                    <div class="d-flex">
+                        <div class="toast-body p-3 fw-bold"><i class="bi bi-info-circle me-2"></i>${message}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>`;
+            $('body').append(toastHtml);
+            var toastEl = document.getElementById(id);
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+            toastEl.addEventListener('hidden.bs.toast', () => { toastEl.remove(); });
+        }
+    </script>
+}

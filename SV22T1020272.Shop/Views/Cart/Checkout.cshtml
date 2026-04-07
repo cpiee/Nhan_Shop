@@ -1,0 +1,184 @@
+﻿@using SV22T1020272.Shop
+@model List<SV22T1020272.Shop.Models.CartItem>
+@{
+    ViewData["Title"] = "Thanh toán";
+    decimal total = Model.Sum(x => x.TotalPrice);
+}
+
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-info-subtle text-info p-2 rounded-3 me-3">
+                            <i class="bi bi-truck fs-4"></i>
+                        </div>
+                        <h4 class="fw-bold mb-0">Thông tin nhận hàng</h4>
+                    </div>
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger border-0 rounded-3 mb-4 small">
+                            <i class="bi bi-exclamation-circle me-2"></i> @TempData["Error"]
+                        </div>
+                    }
+
+                    <form method="post" asp-action="Checkout" id="checkoutForm">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Tỉnh/Thành phố <span class="text-danger">*</span></label>
+                            <div class="modern-input-wrapper">
+                                <span class="input-icon"><i class="bi bi-geo-alt"></i></span>
+                                <select name="deliveryProvince" class="form-select border-0 bg-transparent" required>
+                                    <option value="">-- Chọn tỉnh/thành phố --</option>
+                                    @foreach (var province in await SelectListHelper.Provinces())
+                                    {
+                                        <option value="@province.Value">@province.Text</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Địa chỉ cụ thể <span class="text-danger">*</span></label>
+                            <div class="modern-input-wrapper align-items-start py-2">
+                                <span class="input-icon mt-2"><i class="bi bi-map"></i></span>
+                                <textarea name="deliveryAddress" class="form-control border-0 bg-transparent" rows="3"
+                                          placeholder="Số nhà, tên đường, phường/xã..." required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="bg-light p-3 rounded-4 border-start border-info border-4">
+                            <div class="d-flex">
+                                <i class="bi bi-shield-check text-info fs-4 me-3"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Thanh toán khi nhận hàng (COD)</h6>
+                                    <p class="text-muted small mb-0">Bạn sẽ thanh toán bằng tiền mặt khi đơn hàng được giao đến tận nơi.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden sticky-top" style="top: 2rem;">
+                <div class="card-header bg-dark py-3 border-0 px-4">
+                    <h5 class="text-white fw-bold mb-0">Tóm tắt đơn hàng</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="order-items-list mb-4">
+                        @foreach (var item in Model)
+                        {
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="position-relative">
+                                    <img src="~/images/products/@item.Photo" class="rounded-3 shadow-sm border"
+                                         style="width: 55px; height: 55px; object-fit: cover;">
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary small">
+                                        @item.Quantity
+                                    </span>
+                                </div>
+                                <div class="ms-3 flex-grow-1">
+                                    <h6 class="small fw-bold mb-0">@item.ProductName</h6>
+                                    <small class="text-muted">Đơn giá: @item.SalePrice.ToString("#,##0") đ</small>
+                                </div>
+                                <div class="text-end fw-bold small">
+                                    @item.TotalPrice.ToString("#,##0") đ
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <hr class="my-4 opacity-50">
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tổng cộng (@Model.Sum(x => x.Quantity) sản phẩm):</span>
+                        <span class="fw-medium">@total.ToString("#,##0") đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Phí giao hàng:</span>
+                        <span class="text-success fw-medium">Miễn phí</span>
+                    </div>
+
+                    <div class="bg-light p-3 rounded-3 d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold">Tổng thanh toán:</span>
+                        <span class="text-danger fw-bold fs-4">@total.ToString("#,##0") đ</span>
+                    </div>
+
+                    <button type="submit" form="checkoutForm" class="btn btn-info btn-lg w-100 rounded-pill py-3 text-white fw-bold shadow-sm mb-3">
+                        ĐẶT HÀNG NGAY <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+
+                    <a href="@Url.Action("Index", "Cart")" class="btn btn-link w-100 text-muted text-decoration-none small">
+                        <i class="bi bi-chevron-left me-1"></i> Quay lại giỏ hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #f8fafc;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Modern Input */
+    .modern-input-wrapper {
+        display: flex;
+        align-items: center;
+        background-color: #f1f5f9;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 4px 15px;
+        transition: all 0.3s ease;
+    }
+
+        .modern-input-wrapper:focus-within {
+            background-color: #ffffff;
+            border-color: #0dcaf0;
+            box-shadow: 0 10px 20px rgba(13, 202, 240, 0.05);
+        }
+
+        .modern-input-wrapper .input-icon {
+            color: #94a3b8;
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+
+        .modern-input-wrapper .form-control,
+        .modern-input-wrapper .form-select {
+            box-shadow: none !important;
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+    /* Items List Scroll */
+    .order-items-list {
+        max-height: 300px;
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+
+        .order-items-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .order-items-list::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+
+    /* Button hover */
+    .btn-info {
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(13, 202, 240, 0.3) !important;
+        }
+</style>

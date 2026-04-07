@@ -1,0 +1,129 @@
+﻿<aside class="app-sidebar shadow-lg" data-bs-theme="dark">
+    <div class="sidebar-brand py-4 px-3 border-bottom border-secondary-subtle">
+        <a href="~/" class="brand-link text-decoration-none d-flex align-items-center gap-2">
+            <div class="logo-icon-bg">
+                <i class="bi bi-lightning-charge-fill text-white"></i>
+            </div>
+            <span class="brand-text fw-black fs-4 text-white">SHOP</span>
+        </a>
+    </div>
+
+    <div class="sidebar-wrapper px-2">
+        <nav class="mt-4">
+            <ul class="nav sidebar-menu flex-column gap-1" id="navigation">
+
+                <li class="nav-header px-3 small text-uppercase opacity-50 mb-2">Hệ thống</li>
+
+                <li class="nav-item">
+                    <a href="~/" class="nav-link-modern @(Context.Request.Path == "/" ? "active" : "")">
+                        <i class="bi bi-house-door-fill nav-icon-i"></i>
+                        <p>Bảng điều khiển</p>
+                    </a>
+                </li>
+
+                <li class="nav-header px-3 small text-uppercase opacity-50 mb-2 mt-3">Cửa hàng</li>
+
+                <li class="nav-item">
+                    <a href="~/Product" class="nav-link-modern @(Context.Request.Path.StartsWithSegments("/Product") ? "active" : "")">
+                        <i class="bi bi-box-seam-fill nav-icon-i text-warning"></i>
+                        <p>Kho sản phẩm</p>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="~/Cart" class="nav-link-modern @(Context.Request.Path.StartsWithSegments("/Cart") ? "active" : "")">
+                        <div class="d-flex align-items-center justify-content-between w-100">
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="bi bi-cart-check-fill nav-icon-i text-info"></i>
+                                <p class="mb-0">Giỏ hàng</p>
+                            </div>
+                            <span class="badge bg-danger rounded-pill px-2" style="font-size: 0.65rem;">New</span>
+                        </div>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="~/Order" class="nav-link-modern @(Context.Request.Path.StartsWithSegments("/Order") ? "active" : "")">
+                        <i class="bi bi-receipt-cutoff nav-icon-i text-success"></i>
+                        <p>Lịch sử đơn hàng</p>
+                    </a>
+                </li>
+
+                <li class="nav-header px-3 small text-uppercase opacity-50 mb-2 mt-3">Cá nhân</li>
+
+                <li class="nav-item">
+                    <a href="~/Profile" class="nav-link-modern">
+                        <i class="bi bi-person-badge-fill nav-icon-i text-primary"></i>
+                        <p>Hồ sơ cá nhân</p>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="~/Logout" class="nav-link-modern text-danger-hover">
+                        <i class="bi bi-door-open-fill nav-icon-i"></i>
+                        <p>Đăng xuất</p>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</aside>
+
+<style>
+    /* CSS Nâng cấp cho Icon */
+    .nav-icon-i {
+        font-size: 1.25rem;
+        width: 24px;
+        text-align: center;
+        transition: transform 0.3s ease;
+    }
+
+    /* Hiệu ứng Logo */
+    .logo-icon-bg {
+        width: 35px;
+        height: 35px;
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4);
+    }
+
+    /* Hiệu ứng Hover cho Link */
+    .nav-link-modern {
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        color: #94a3b8;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: all 0.2s;
+        gap: 12px;
+    }
+
+        .nav-link-modern:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+            .nav-link-modern:hover .nav-icon-i {
+                transform: scale(1.2) rotate(-5deg); /* Icon hơi xoay nhẹ khi hover */
+            }
+
+        .nav-link-modern.active {
+            background: #3b82f6;
+            color: #fff !important;
+            font-weight: 600;
+        }
+
+    .text-danger-hover:hover {
+        background: rgba(239, 68, 68, 0.1) !important;
+        color: #ef4444 !important;
+    }
+
+    .fw-black {
+        font-weight: 900;
+        letter-spacing: -1px;
+    }
+</style>
